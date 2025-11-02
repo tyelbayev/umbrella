@@ -1,0 +1,22 @@
+{{- if .Values.kafkaTopicJob.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: create-topic-app-logs
+  namespace: {{ .Values.global.namespace }}
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: create-topic
+          image: {{ .Values.kafkaTopicJob.image }}
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              kafka-topics.sh --bootstrap-server {{ tpl .Values.kafkaTopicJob.bootstrapServers . }} \
+                --topic {{ tpl .Values.kafkaTopicJob.topic . }} \
+                --create --if-not-exists \
+                --partitions {{ .Values.kafkaTopicJob.partitions }} \
+                --replication-factor {{ .Values.kafkaTopicJob.replicationFactor }} || true
+  {{- end }}

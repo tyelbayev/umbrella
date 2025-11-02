@@ -1,0 +1,19 @@
+{{- $ns := .Values.namespace | default .Release.Namespace -}}
+  {{- range .Values.serviceMonitors }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "promaddon.labels" $ | nindent 4 }}
+spec:
+  selector:
+    {{- toYaml .selector | nindent 4 }}
+  namespaceSelector:
+    matchNames:
+      - {{ $ns }}
+  endpoints:
+    {{- toYaml .endpoints | nindent 4 }}
+---
+{{- end }}

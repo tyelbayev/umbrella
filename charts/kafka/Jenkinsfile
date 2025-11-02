@@ -1,0 +1,60 @@
+pipeline {
+  agent any
+  stages {
+    stage('Helm Repo Update') {
+      steps {
+        sh '''
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo add grafana https://grafana.github.io/helm-charts
+          helm repo update
+        '''
+      }
+    }
+    stage('Deploy Kafka (как раньше)') { /* ... */ }
+
+    stage('Deploy Elasticsearch') {
+      steps {
+        sh '''
+          helm upgrade --install elasticsearch ./charts/elasticsearch -n dev --create-namespace \
+            --set replicas=1
+        '''
+      }
+    }
+    stage('Deploy Logstash') {
+      steps {
+        sh '''
+          helm upgrade --install logstash ./charts/logstash -n dev
+        '''
+      }
+    }
+    stage('Deploy Kibana') {
+      steps {
+        sh '''
+          helm upgrade --install kibana ./charts/kibana -n dev
+        '''
+      }
+    }
+    stage('Deploy Zipkin') {
+      steps {
+        sh '''
+          helm upgrade --install zipkin ./charts/zipkin -n dev
+        '''
+      }
+    }
+    stage('Deploy Prometheus Stack') {
+      steps {
+        sh '''
+          helm upgrade --install prom prometheus-community/kube-prometheus-stack -n dev \
+            -f charts/prometheus/values.yaml
+        '''
+      }
+    }
+    stage('Deploy Grafana Dashboards/Values') {
+      steps {
+        sh '''
+          helm upgrade --install grafana ./charts/grafana -n dev -f charts/grafana/values.yaml
+        '''
+      }
+    }
+  }
+}

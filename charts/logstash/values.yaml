@@ -1,0 +1,7 @@
+image: docker.elastic.co/logstash/logstash:8.14.1
+replicaCount: 1
+kafkaBootstrap: "kafka.dev.svc.cluster.local:9092"
+kafkaTopic: "app-logs"
+elasticUrl: "http://bankapp-umbrella-elasticsearch-master:9200"
+env: "dev"
+resources: {}

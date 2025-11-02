@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards-bank
+  labels:
+    grafana_dashboard: "1"
+data:
+  http.json: |
+    {
+      "annotations": {"list":[{"builtIn":1,"type":"dashboard"}]},
+      "editable": true,
+      "gnetId": null,
+      "graphTooltip": 0,
+      "panels": [
+        {
+          "type":"timeseries",
+          "title":"HTTP RPS",
+          "targets":[{"expr":"sum(rate(http_server_requests_seconds_count[1m]))"}]
+        },
+        {
+          "type":"timeseries",
+          "title":"HTTP 5xx",
+          "targets":[{"expr":"sum(rate(http_server_requests_seconds_count{outcome=\"SERVER_ERROR\"}[5m]))"}]
+        },
+        {
+          "type":"timeseries",
+          "title":"p95 latency",
+          "targets":[{"expr":"histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le))"}]
+        }
+      ],
+      "schemaVersion": 38,
+      "title": "Bank - HTTP"
+    }
+  jvm.json: |
+    {
+      "annotations": {"list":[{"builtIn":1,"type":"dashboard"}]},
+      "editable": true,
+      "panels": [
+        {"type":"timeseries","title":"JVM Memory Used","targets":[{"expr":"jvm_memory_used_bytes"}]},
+        {"type":"timeseries","title":"Threads Live","targets":[{"expr":"jvm_threads_live"}]}
+      ],
+      "schemaVersion": 38,
+      "title": "Bank - JVM"
+    }
+  business.json: |
+    {
+      "annotations": {"list":[{"builtIn":1,"type":"dashboard"}]},
+      "editable": true,
+      "panels": [
+        {"type":"timeseries","title":"Login Success","targets":[{"expr":"sum(rate(auth_login_success_total[5m]))"}]},
+        {"type":"timeseries","title":"Login Failure","targets":[{"expr":"sum(rate(auth_login_failure_total[5m]))"}]},
+        {"type":"timeseries","title":"Transfer Failures","targets":[{"expr":"sum(rate(transfer_failure_total[5m]))"}]},
+        {"type":"timeseries","title":"Suspicious Blocked","targets":[{"expr":"sum(rate(suspicious_block_total[5m]))"}]},
+        {"type":"timeseries","title":"Notification Send Failures","targets":[{"expr":"sum(rate(notification_send_failure_total[5m]))"}]},
+        {"type":"timeseries","title":"FX Staleness (sec)","targets":[{"expr":"time() - max(fx_last_update_epoch_seconds)"}]}
+      ],
+      "schemaVersion": 38,
+      "title": "Bank - Business"
+    }

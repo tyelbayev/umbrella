@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logstash
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: logstash }
+  template:
+    metadata:
+      labels: { app: logstash }
+    spec:
+      containers:
+        - name: logstash
+          image: {{ .Values.image }}
+          args: ["-f", "/usr/share/logstash/pipeline/logstash.conf"]
+          volumeMounts:
+            - name: cfg
+              mountPath: /usr/share/logstash/pipeline
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: cfg
+          configMap:
+            name: logstash-config
+            items:
+              - key: logstash.conf
+                path: logstash.conf

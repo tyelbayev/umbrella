@@ -1,0 +1,37 @@
+apiVersion: v2
+name: bankapp-umbrella
+description: Umbrella chart for Bank app observability stack and helpers
+type: application
+version: 0.1.0
+appVersion: "v4.0"
+
+dependencies:
+  - name: kube-prometheus-stack
+    version: 65.5.0
+    repository: https://prometheus-community.github.io/helm-charts
+    condition: prometheus.enabled
+
+  - name: grafana
+    version: 8.5.11
+    repository: https://grafana.github.io/helm-charts
+    condition: grafana.enabled
+
+  - name: elasticsearch
+    version: 8.5.1
+    repository: https://helm.elastic.co
+    condition: elasticsearch.enabled
+
+  - name: kibana
+    version: 8.5.1
+    repository: https://helm.elastic.co
+    condition: kibana.enabled
+
+  - name: zipkin
+    version: 0.1.0
+    repository: "file://charts/zipkin"
+    condition: zipkin.enabled
+
+  - name: logstash
+    version: 0.1.0
+    repository: "file://charts/logstash"
+    condition: logstash.enabled

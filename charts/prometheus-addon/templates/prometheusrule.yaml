@@ -1,0 +1,12 @@
+{{- if .Values.alerts.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bank-rules
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
+  labels:
+    {{- include "promaddon.labels" . | nindent 4 }}
+spec:
+  groups:
+    {{- toYaml .Values.alerts.groups | nindent 4 }}
+  {{- end }}

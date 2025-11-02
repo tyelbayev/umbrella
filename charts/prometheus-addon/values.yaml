@@ -1,0 +1,97 @@
+# Имя релиза kube-prometheus-stack.
+# Должно совпадать с тем, чем вы ставили стек (часто: prom).
+promRelease: prom
+
+# Namespace, где работает ваш стек и микросервисы.
+namespace: dev
+
+alerts:
+  enabled: true
+  groups:
+    - name: http-errors
+      rules:
+        - alert: HighHttp5xx
+          expr: sum(rate(http_server_requests_seconds_count{outcome="SERVER_ERROR"}[5m])) > 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Высокий уровень 5xx"
+            description: "Суммарный RPS 5xx > 1 за 5 минут."
+    - name: business
+      rules:
+        - alert: FxStale
+          expr: (time() - max(fx_last_update_epoch_seconds)) > 1800
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "FX давно не обновлялся"
+            description: "Данные курсов валют старше 30 минут."
+
+# Описание ServiceMonitor'ов для ваших сервисов.
+# В service.selector.matchLabels должны стоять ЛЕЙБЛЫ Service (а не Deployment),
+# чтобы ServiceMonitor нашёл сервис.
+serviceMonitors:
+  - name: accounts-sm
+    selector:
+      matchLabels:
+        app: accounts
+    endpoints:
+      - port: http         # имя порта в Service
+        path: /actuator/prometheus
+        interval: 15s
+
+  - name: cash-sm
+    selector:
+      matchLabels:
+        app: cash
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s
+
+  - name: transfer-sm
+    selector:
+      matchLabels:
+        app: transfer
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s
+
+  - name: notifications-sm
+    selector:
+      matchLabels:
+        app: notifications
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s
+
+  - name: exchange-sm
+    selector:
+      matchLabels:
+        app: exchange
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s
+
+  - name: exchange-generator-sm
+    selector:
+      matchLabels:
+        app: exchange-generator
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s
+
+  - name: front-ui-sm
+    selector:
+      matchLabels:
+        app: front-ui
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s

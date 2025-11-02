@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logstash-config
+data:
+  logstash.conf: |
+    input {
+      kafka {
+        bootstrap_servers => "{{ .Values.kafkaBootstrap }}"
+        topics => ["{{ .Values.kafkaTopic }}"]
+        group_id => "logstash-group"
+        codec => "json"
+        auto_offset_reset => "earliest"
+        decorate_events => "extended"
+      }
+    }
+    filter {
+      mutate { add_field => { "env" => "{{ .Values.env }}" } }
+      # пример маскировки карт-номеров
+      if [message] =~ /(\d{16,19})/ {
+        mutate { gsub => ["message", "\\d{16,19}", "[REDACTED_CARD]"] }
+      }
+    }
+    output {
+      elasticsearch {
+        hosts => ["{{ .Values.elasticUrl }}"]
+        index => "bank-logs-%{+YYYY.MM.dd}"
+        action => "index"
+        retry_on_conflict => 3
+      }
+      stdout { codec => rubydebug }
+    }
